@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en" class="mdui-theme-auto">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PastaLoader</title>
+    <meta name="description" content="PastaLoader installs and updates 5Cord and Pastaboard in a couple of taps. A Material 3 Expressive app for Android 12+ and an Older one for Android 5+.">
+    <meta name="theme-color" content="#fef7ff" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#141218" media="(prefers-color-scheme: dark)">
+    <link rel="icon" type="image/x-icon" href="https://rigatoni534.github.io/favicon.ico">
+
+    <!-- MDUI 2: Material Design 3 web components (same as the Pastaboard site) -->
+    <link rel="stylesheet" href="https://unpkg.com/mdui@2.1.5/mdui.css">
+    <script src="https://unpkg.com/mdui@2.1.5/mdui.global.js"></script>
+
+    <!-- Google Sans Flex (Material 3 Expressive type) + Material Symbols Rounded, same icons as the apps -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400..800&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&icon_names=android,apps,brightness_auto,chat_bubble,check,cloud_download,code,dark_mode,download,keyboard,light_mode,lock,new_releases,open_in_new,phone_android,restart_alt,rocket_launch,science,security,settings,smartphone,sync,tune,verified,history&display=block">
+
+    <link rel="stylesheet" href="css/style.css">
+  </head>
+  <body>
+    <mdui-top-app-bar scroll-behavior="elevate">
+      <span class="msr fill brand-icon" aria-hidden="true">download</span>
+      <mdui-top-app-bar-title>PastaLoader</mdui-top-app-bar-title>
+      <mdui-tooltip content="Switch light / dark">
+        <mdui-button-icon id="theme-toggle" aria-label="Switch light or dark theme">
+          <span class="msr" id="theme-toggle-icon">brightness_auto</span>
+        </mdui-button-icon>
+      </mdui-tooltip>
+      <mdui-tooltip content="Source on GitHub">
+        <mdui-button-icon href="https://github.com/rigatoni534/PastaLoader" target="_blank" rel="noopener" aria-label="Source on GitHub">
+          <span class="msr">code</span>
+        </mdui-button-icon>
+      </mdui-tooltip>
+    </mdui-top-app-bar>
+
+    <!-- Pastaboard's jelly: shapes bounce, squish and spin behind the top of the page. Poke them. -->
+    <canvas id="jelly" aria-hidden="true"></canvas>
+
+    <main>
+      <!-- Hero -->
+      <div class="wrap">
+        <div class="hero">
+          <div>
+            <p class="eyebrow">Installer for Android · Version <span data-version>1.0</span></p>
+            <h1>Install and update <em>5Cord &amp; Pastaboard</em> in a tap.</h1>
+            <p class="lead">
+              PastaLoader keeps your apps up to date. It finds the newest build, checks it, and hands it to
+              Android to install. Two apps, one for every phone: <strong>Modern</strong> for Android 12+ and
+              <strong>Older</strong> for Android 5+.
+            </p>
+            <div class="hero-actions">
+              <mdui-button variant="filled" id="hero-download" href="#download">
+                <span slot="icon" class="msr">download</span>
+                <span id="hero-download-label">Download PastaLoader</span>
+              </mdui-button>
+              <mdui-button variant="tonal" href="#apps">
+                <span slot="icon" class="msr">apps</span>
+                What it installs
+              </mdui-button>
+              <mdui-button variant="text" href="#how">
+                <span slot="icon" class="msr">rocket_launch</span>
+                How it works
+              </mdui-button>
+            </div>
+            <div class="pills">
+              <span class="pill"><span class="msr">check</span>Android 12+ (Older: 5+)</span>
+              <span class="pill"><span class="msr">verified</span>Checks every download</span>
+              <span class="pill"><span class="msr">code</span>Open source</span>
+            </div>
+          </div>
+
+          <!-- A little working demo of the app -->
+          <div class="demo-stage">
+            <div class="blob" aria-hidden="true"></div>
+            <div class="demo" id="demo">
+              <div class="demo-head">
+                <div>
+                  <div class="demo-title">PastaLoader</div>
+                  <div class="demo-sub" id="demo-sub">2 updates ready</div>
+                </div>
+                <button class="demo-all" id="demo-all" type="button">Update all</button>
+              </div>
+              <div class="demo-card" data-app="5Cord" data-from="3.6.0" data-to="3.7.0">
+                <div class="demo-icon"><span class="msr fill">chat_bubble</span></div>
+                <div class="demo-text"><b>5Cord</b><span class="demo-status">3.6.0 → 3.7.0</span></div>
+                <button class="demo-btn" type="button">Update</button>
+                <div class="demo-bar"><i></i></div>
+              </div>
+              <div class="demo-card" data-app="Pastaboard" data-from="1.0.1" data-to="2.0.0">
+                <div class="demo-icon"><span class="msr fill">keyboard</span></div>
+                <div class="demo-text"><b>Pastaboard</b><span class="demo-status">1.0.1 → 2.0.0</span></div>
+                <button class="demo-btn" type="button">Update</button>
+                <div class="demo-bar"><i></i></div>
+              </div>
+              <div class="demo-card done" data-app="PastaLoader" data-from="1.0.0" data-to="1.0.0">
+                <div class="demo-icon"><span class="msr fill">download</span></div>
+                <div class="demo-text"><b>PastaLoader</b><span class="demo-status">Up to date · 1.0.0</span></div>
+                <button class="demo-btn" type="button" disabled>Open</button>
+                <div class="demo-bar"><i></i></div>
+              </div>
+              <p class="demo-tip">Try it: tap Update.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Download -->
+      <section id="download" class="band">
+        <div class="wrap">
+          <div class="section-head">
+            <p class="eyebrow">Download</p>
+            <h2>Pick the one for your phone</h2>
+            <p class="lead">Not sure? If your phone runs Android 12 or newer, take Modern. Anything older, take Older. Both do the same job.</p>
+          </div>
+          <div class="downloads">
+            <mdui-card variant="filled" class="download" id="card-modern">
+              <span class="badge" hidden>Recommended for your phone</span>
+              <div class="feature-icon"><span class="msr">smartphone</span></div>
+              <h3>Modern <span class="status">Android 12+</span></h3>
+              <p>Built with Jetpack Compose and Material 3 Expressive. Material You colors, springy shapes, and updates that don't need a confirm screen.</p>
+              <mdui-button variant="filled" id="dl-modern" href="https://github.com/rigatoni534/PastaLoader/releases/latest/download/PastaLoader-Modern.apk">
+                <span slot="icon" class="msr">download</span>Download Modern
+              </mdui-button>
+              <span class="file">PastaLoader-Modern.apk · <span data-version>latest</span></span>
+            </mdui-card>
+            <mdui-card variant="filled" class="download" id="card-legacy">
+              <span class="badge" hidden>Recommended for your phone</span>
+              <div class="feature-icon tertiary"><span class="msr">phone_android</span></div>
+              <h3>Older <span class="status">Android 5+</span></h3>
+              <p>For old phones like the Galaxy S4. The same look, built from plain Views so it runs all the way back to Android 5.0.</p>
+              <mdui-button variant="tonal" id="dl-legacy" href="https://github.com/rigatoni534/PastaLoader/releases/latest/download/PastaLoader-Legacy.apk">
+                <span slot="icon" class="msr">download</span>Download Older
+              </mdui-button>
+              <span class="file">PastaLoader-Legacy.apk · <span data-version>latest</span></span>
+            </mdui-card>
+          </div>
+          <div class="callout" id="detect">
+            <span class="msr">info</span>
+            <span id="detect-text">Open this page on your phone and we'll point you at the right one.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Apps -->
+      <section id="apps">
+        <div class="wrap">
+          <div class="section-head">
+            <p class="eyebrow">What it installs</p>
+            <h2>Your apps, one place</h2>
+            <p class="lead">PastaLoader only manages these apps. Each one shows what's installed, what's new, and the right button.</p>
+          </div>
+          <div class="grid">
+            <mdui-card variant="filled" class="feature">
+              <div class="feature-icon"><span class="msr">chat_bubble</span></div>
+              <h3>5Cord</h3>
+              <p>A small, native Discord client built for old phones. Works on both PastaLoaders, Android 5.0 and up.</p>
+              <div class="chips"><span class="pill">Android 5+</span></div>
+              <a class="more" href="https://rigatoni534.github.io/5Cord/" target="_blank" rel="noopener">5Cord page <span class="msr">open_in_new</span></a>
+            </mdui-card>
+            <mdui-card variant="filled" class="feature tertiary">
+              <div class="feature-icon"><span class="msr">keyboard</span></div>
+              <h3>Pastaboard</h3>
+              <p>The Material 3 Expressive keyboard. Pick a channel: Stable, Experimental, or Lite for Android 6+.</p>
+              <div class="chips"><span class="pill">Stable · 8+</span><span class="pill">Experimental · 8+</span><span class="pill">Lite · 6+</span></div>
+              <a class="more" href="https://rigatoni534.github.io/Pastaboard/" target="_blank" rel="noopener">Pastaboard page <span class="msr">open_in_new</span></a>
+            </mdui-card>
+            <mdui-card variant="filled" class="feature">
+              <div class="feature-icon"><span class="msr">phone_android</span></div>
+              <h3>Pastaboard S4</h3>
+              <p>The Galaxy S4 build of Pastaboard for Android 5.0, where the Menu key opens Tools. Found in the Older app.</p>
+              <div class="chips"><span class="pill">Older app</span><span class="pill">Android 5+</span></div>
+            </mdui-card>
+            <mdui-card variant="filled" class="feature tertiary">
+              <div class="feature-icon"><span class="msr">sync</span></div>
+              <h3>PastaLoader</h3>
+              <p>It updates itself too, from the newest release, so you never have to come back to this page.</p>
+              <div class="chips"><span class="pill">Self-updating</span></div>
+            </mdui-card>
+          </div>
+        </div>
+      </section>
+
+      <!-- How -->
+      <section id="how" class="band">
+        <div class="wrap">
+          <div class="section-head">
+            <p class="eyebrow">How it works</p>
+            <h2>Four steps, once</h2>
+          </div>
+          <div class="steps">
+            <mdui-card variant="filled" class="step"><div class="num">1</div><h3>Download</h3><p>Get the APK above. Your browser may warn that APKs can be harmful; that's normal for apps outside Google Play.</p></mdui-card>
+            <mdui-card variant="filled" class="step"><div class="num">2</div><h3>Allow installs</h3><p>Android asks once to let your browser (or Files) install apps. On Android 7 and older it's "Unknown sources" in Security.</p></mdui-card>
+            <mdui-card variant="filled" class="step"><div class="num">3</div><h3>Open PastaLoader</h3><p>It checks for the newest versions straight away. Pull down any time to check again.</p></mdui-card>
+            <mdui-card variant="filled" class="step"><div class="num">4</div><h3>Install or Update</h3><p>Tap a button, or Update all. The first time PastaLoader asks to install apps, say yes.</p></mdui-card>
+          </div>
+        </div>
+      </section>
+
+      <!-- Trust -->
+      <section id="safe">
+        <div class="wrap">
+          <div class="theme-panel">
+            <div>
+              <p class="eyebrow">Careful with your phone</p>
+              <h2>Checked before it's installed</h2>
+              <p class="lead">PastaLoader doesn't run in the background and has no account, ads or tracking. It only talks to GitHub to find and download APKs.</p>
+              <ul class="checks">
+                <li><span class="msr">verified</span><div><strong>SHA-256</strong><span class="text">When the source publishes a checksum, the download must match it.</span></div></li>
+                <li><span class="msr">security</span><div><strong>Right app, right key</strong><span class="text">The file must be the app it claims to be, and Android refuses an update signed with a different key.</span></div></li>
+                <li><span class="msr">lock</span><div><strong>Nothing silent on first install</strong><span class="text">Android always asks before a new app goes on. Updates on Android 12+ skip the extra screen only for apps PastaLoader installed.</span></div></li>
+              </ul>
+            </div>
+            <mdui-card variant="filled" class="panel-card">
+              <h3>Make this page yours</h3>
+              <div class="swatches" id="swatches" role="radiogroup" aria-label="Theme color"></div>
+              <p class="panel-note">Same colors as the app and Pastaboard. The Modern app can also use your wallpaper's Material You colors.</p>
+              <mdui-segmented-button-group id="theme-group" selects="single" value="auto" full-width>
+                <mdui-segmented-button value="light"><span slot="icon" class="msr">light_mode</span>Light</mdui-segmented-button>
+                <mdui-segmented-button value="auto"><span slot="icon" class="msr">brightness_auto</span>System</mdui-segmented-button>
+                <mdui-segmented-button value="dark"><span slot="icon" class="msr">dark_mode</span>Dark</mdui-segmented-button>
+              </mdui-segmented-button-group>
+            </mdui-card>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="wrap foot">
+        <p>PastaLoader · for 5Cord and Pastaboard · open source</p>
+        <div class="foot-links">
+          <mdui-button variant="text" href="https://github.com/rigatoni534/PastaLoader/releases" target="_blank" rel="noopener"><span slot="icon" class="msr">history</span>All releases</mdui-button>
+          <mdui-button variant="text" href="https://github.com/rigatoni534/PastaLoader" target="_blank" rel="noopener"><span slot="icon" class="msr">code</span>Source</mdui-button>
+        </div>
+      </div>
+    </footer>
+
+    <script src="js/app.js"></script>
+  </body>
+</html>
