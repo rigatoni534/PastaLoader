@@ -107,18 +107,17 @@
     }
   })();
 
-  /* ---------- Latest version, from the newest GitHub release ---------- */
+  /* ---------- Latest version, from update-modern.json next to the APKs ---------- */
   (function version() {
     if (!window.fetch) return;
-    fetch("https://api.github.com/repos/rigatoni534/PastaLoader/releases/latest", { headers: { Accept: "application/vnd.github+json" } })
+    fetch("update-modern.json", { cache: "no-cache" })
       .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (rel) {
-        if (!rel || !rel.tag_name) return;
-        var v = rel.tag_name.replace(/^v/i, "");
+      .then(function (u) {
+        if (!u || !u.version) return;
         var nodes = document.querySelectorAll("[data-version]");
-        for (var i = 0; i < nodes.length; i++) nodes[i].textContent = v;
+        for (var i = 0; i < nodes.length; i++) nodes[i].textContent = u.version;
       })
-      .catch(function () { /* offline or rate limited: the links still work */ });
+      .catch(function () { /* opened as a file: the links still work */ });
   })();
 
   /* ---------- Demo: tap Update and watch it go ---------- */

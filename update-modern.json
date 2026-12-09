@@ -1,0 +1,9 @@
+{
+  "version": "1.0.0",
+  "versionCode": 1,
+  "apk": "apks/PastaLoader-Modern.apk",
+  "sha256": "564531dd36818dbd5bfceecb4b8083de61c06266d5eb21af1e86e0a0c1bb4d39",
+  "size": 2713454,
+  "notes": "First release: install and update 5Cord and Pastaboard, with the Repo Adder to add more apps.",
+  "page": "https://rigatoni534.github.io/PastaLoader/"
+}
