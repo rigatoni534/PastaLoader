@@ -72,7 +72,7 @@ public final class Catalog {
                 "https://rigatoni534.github.io/PastaLoader/", "ms_download");
     }
 
-    public static List<AppDef> forTier(Tier tier, String ownPackage) {
+    public static List<AppDef> forTier(Tier tier, String ownPackage, List<AppDef> extras) {
         List<AppDef> l = new ArrayList<>();
         l.add(self(tier, ownPackage));
         l.add(fiveCord());
@@ -86,6 +86,7 @@ public final class Catalog {
             l.add(pastaboard());
             l.add(pastaboardExperimental());
         }
+        l.addAll(extras);
         return l;
     }
 }

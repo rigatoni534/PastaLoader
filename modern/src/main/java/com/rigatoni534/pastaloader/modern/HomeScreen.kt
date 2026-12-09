@@ -49,6 +49,11 @@ import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedButton
@@ -103,6 +108,7 @@ data class Row(
     val needs: String,
     val canOpen: Boolean,
     val pageUrl: String?,
+    val custom: Boolean,
 )
 
 private fun iconFor(name: String): Int = when (name) {
@@ -118,7 +124,7 @@ private fun snapshot(holder: ModelHolder): List<Row> = holder.model.states().map
         icon = iconFor(s.def.icon), kind = s.kind(), phase = s.phase, progress = s.progress,
         installed = s.installedVersion, latest = s.latest?.version, notes = s.latest?.notes ?: "",
         error = s.error, needs = s.needsText(), canOpen = holder.model.openIntent(s) != null,
-        pageUrl = s.latest?.pageUrl ?: s.def.pageUrl,
+        pageUrl = s.latest?.pageUrl ?: s.def.pageUrl, custom = s.def.custom,
     )
 }
 
@@ -188,9 +194,11 @@ fun HomeScreen(holder: ModelHolder, prefs: Prefs) {
                             onUninstall = { model.states().first { it.def.key == row.key }.let { s -> context.start(model.uninstallIntent(s)) } },
                             onNotes = { notesFor = row },
                             onPage = { row.pageUrl?.let { context.start(Intent(Intent.ACTION_VIEW, Uri.parse(it))) } },
+                            onRemove = { model.states().first { it.def.key == row.key }.let(model::removeCustom) },
                         )
                     }
                 }
+                item("add") { AddRepoCard(adding = model.adding(), onAdd = { model.addRepo(it) }) }
             }
         }
     }
@@ -298,6 +306,7 @@ private fun AppCard(
     onUninstall: () -> Unit,
     onNotes: () -> Unit,
     onPage: () -> Unit,
+    onRemove: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
     val unsupported = row.kind == AppState.Kind.UNSUPPORTED
@@ -365,6 +374,7 @@ private fun AppCard(
                 }
                 Spacer(Modifier.weight(1f))
                 if (row.notes.isNotBlank() && !busy) TextButton(onClick = onNotes) { Text("What's new") }
+                if (row.custom && !busy) IconButton(onClick = onRemove) { Icon(painterResource(CoreR.drawable.ms_close), "Remove ${row.title} from the list") }
                 if (row.installed != null && !busy) IconButton(onClick = onUninstall) { Icon(painterResource(CoreR.drawable.ms_delete), "Uninstall ${row.title}") }
                 IconButton(onClick = onPage) { Icon(painterResource(CoreR.drawable.ms_open_in_new), "Open page") }
             }
@@ -435,6 +445,42 @@ private fun SettingsSheet(prefs: Prefs, onDismiss: () -> Unit) {
                 Switch(checked = prefs.amoled, onCheckedChange = { prefs.changeAmoled(it) })
             }
             Text("PastaLoader ${BuildConfig.VERSION_NAME} · Modern", style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
+        }
+    }
+}
+
+/** The Repo Adder: paste a github.com address and PastaLoader works out how to get that app's APKs. */
+@Composable
+private fun AddRepoCard(adding: String?, onAdd: (String) -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    var text by remember { mutableStateOf("") }
+    Surface(shape = RoundedCornerShape(28.dp), color = colors.surfaceContainerHigh, modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(52.dp).clip(MaterialShapes.Cookie6Sided.toShape()).background(colors.tertiaryContainer), contentAlignment = Alignment.Center) {
+                    Icon(painterResource(CoreR.drawable.ms_add), null, tint = colors.onTertiaryContainer, modifier = Modifier.size(26.dp))
+                }
+                Spacer(Modifier.width(16.dp))
+                Column {
+                    Text("Add an app", style = MaterialTheme.typography.titleMediumEmphasized)
+                    Text("Paste a github.com address. It finds releases or a download page by itself.", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+                }
+            }
+            OutlinedTextField(
+                value = text, onValueChange = { text = it }, singleLine = true, enabled = adding == null,
+                label = { Text("github.com/owner/name") }, modifier = Modifier.fillMaxWidth(),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Go),
+                keyboardActions = KeyboardActions(onGo = { if (text.isNotBlank()) onAdd(text) }),
+            )
+            if (adding != null) {
+                Text(adding, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
+                LinearWavyProgressIndicator(Modifier.fillMaxWidth())
+            } else {
+                Button(onClick = { onAdd(text) }, enabled = text.isNotBlank(), shapes = ButtonDefaults.shapes()) {
+                    Icon(painterResource(CoreR.drawable.ms_add), null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("Add")
+                }
+            }
+            Text("Only add apps you trust: PastaLoader installs whatever that project publishes.", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
         }
     }
 }

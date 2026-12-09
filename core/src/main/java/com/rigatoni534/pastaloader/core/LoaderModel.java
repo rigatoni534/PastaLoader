@@ -50,16 +50,22 @@ public final class LoaderModel {
     private int pendingChecks;
     private boolean refreshing;
     private String waitingForResult;
+    private String addingStatus;
+    private int listVersion;
 
     private LoaderModel(Context app, Catalog.Tier tier) {
         this.app = app;
         this.tier = tier;
-        for (AppDef d : Catalog.forTier(tier, app.getPackageName())) states.add(new AppState(d));
+        for (AppDef d : Catalog.forTier(tier, app.getPackageName(), CustomApps.load(app))) states.add(new AppState(d));
         readInstalled();
     }
 
     public List<AppState> states() { return states; }
     public boolean refreshing() { return refreshing; }
+    /** What the Repo Adder is doing ("Looking at GitHub Releases…"), or null when it's idle. */
+    public String adding() { return addingStatus; }
+    /** Goes up whenever an app is added or removed, so a UI that built its list once knows to rebuild it. */
+    public int listVersion() { return listVersion; }
     public void addListener(Listener l) { if (!listeners.contains(l)) listeners.add(l); }
     public void removeListener(Listener l) { listeners.remove(l); }
 
@@ -121,6 +127,59 @@ public final class LoaderModel {
                 s.installedCode = -1;
             }
         }
+    }
+
+    // ---------------------------------------------------------------- Repo Adder
+
+    /** Add an app from a github.com address: finds its releases or Pages update.json by itself. */
+    public void addRepo(final String input) {
+        if (addingStatus != null) return;
+        addingStatus = "Starting…";
+        changed();
+        final List<AppDef> existing = new ArrayList<>();
+        for (AppState s : states) existing.add(s.def);
+        new Thread(new Runnable() { @Override public void run() {
+            AppDef found = null;
+            String err = null;
+            try {
+                found = RepoAdder.resolve(app, input, existing, new RepoAdder.Status() {
+                    @Override public void say(final String text) {
+                        main.post(new Runnable() { @Override public void run() { if (addingStatus != null) { addingStatus = text; changed(); } } });
+                    }
+                });
+            } catch (Exception e) { err = friendly(e); }
+            final AppDef fd = found;
+            final String fe = err;
+            main.post(new Runnable() { @Override public void run() {
+                addingStatus = null;
+                if (fd == null) { message(fe); changed(); return; }
+                AppState s = new AppState(fd);
+                states.add(s);
+                saveCustom();
+                listVersion++;
+                readInstalled();
+                s.phase = AppState.Phase.CHECKING;
+                pendingChecks++;
+                checks.execute(new Runnable() { @Override public void run() { check(s); } });
+                changed();
+                message("Added " + fd.title + ".");
+            }});
+        }}, "repo-adder").start();
+    }
+
+    /** Take an added app off the list (it stays installed on the phone). */
+    public void removeCustom(AppState s) {
+        if (!s.def.custom || s.busy()) return;
+        states.remove(s);
+        saveCustom();
+        listVersion++;
+        changed();
+    }
+
+    private void saveCustom() {
+        List<AppDef> defs = new ArrayList<>();
+        for (AppState s : states) defs.add(s.def);
+        CustomApps.save(app, defs);
     }
 
     // ---------------------------------------------------------------- installing

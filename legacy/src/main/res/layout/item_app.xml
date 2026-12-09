@@ -122,6 +122,15 @@
                 android:text="What's new" />
 
             <com.google.android.material.button.MaterialButton
+                android:id="@+id/remove"
+                style="?attr/materialIconButtonStyle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:contentDescription="Remove from the list"
+                android:visibility="gone"
+                app:icon="@drawable/ms_close" />
+
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/uninstall"
                 style="?attr/materialIconButtonStyle"
                 android:layout_width="wrap_content"

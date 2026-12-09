@@ -15,6 +15,8 @@ public final class AppDef {
     public final String pageUrl;
     /** Material Symbols drawable name, e.g. "ms_keyboard". */
     public final String icon;
+    /** Added by the user with the Repo Adder (can be removed from the list). */
+    public boolean custom;
 
     public AppDef(String key, String title, String summary, String group, String channel, String pkg,
                   int minSdk, Source source, String pageUrl, String icon) {

@@ -59,6 +59,22 @@ Installs use Android's `PackageInstaller`. On Android 12+ updating an app PastaL
 > **GitHub Releases are now only made for major versions**, so "latest release" is usually behind the real latest build.
 > PastaLoader therefore reads `update.json` from the Pages site first and only falls back to releases.
 
+## Repo Adder: add more apps without updating PastaLoader
+
+At the bottom of the list there's an **Add an app** card. Paste a `github.com/owner/name` address (or just `owner/name`) and
+PastaLoader works out how that project publishes its APKs:
+
+1. **The pages method**: an `update.json` at `https://owner.github.io/name/update.json` (like 5Cord's).
+2. **GitHub Releases**: the newest release with an APK (stable first, then pre-releases).
+
+It then downloads that APK once to read the app's package name and name, so it can show whether the app is installed and
+check for updates. Added apps appear under **Added**, are saved on the phone, and can be removed from the list with ✕
+(that doesn't uninstall them). The built-in list never needs to change for this, so no new PastaLoader release is needed.
+Because PastaLoader can't know these packages in advance, it asks for Android's "see all apps" permission.
+Only add projects you trust: it installs whatever they publish.
+
+`update.json` format: `{"version", "versionCode", "apk", "sha256", "size", "notes", "page"}` (`apk` can be a relative path).
+
 ## Building
 
 ```
@@ -66,12 +82,20 @@ Installs use Android's `PackageInstaller`. On Android 12+ updating an app PastaL
 ./gradlew :legacy:assembleRelease   # Android 5+ app
 ```
 
-Release APKs are only signed when `KEYSTORE_FILE`, `KEYSTORE_PASSWORD` and `KEY_ALIAS` are set (the release workflow
-does this from repository secrets; the key is never in the repo). Needs JDK 21 and Android SDK platform `37.2`.
+Releases are built and signed on your own machine (there's no CI and no repo secrets):
+
+```
+tools/make-keystore.sh   # once: makes pastaloader.jks + keystore.properties (both gitignored)
+tools/release.sh         # lint, build and sign both APKs into dist/
+gh release create v1.0.0 dist/PastaLoader-*.apk --title "PastaLoader v1.0.0" --generate-notes
+```
+
+Keep `pastaloader.jks` backed up: updates only install over an app signed with the same key. Needs JDK 21,
+`ANDROID_HOME`, and Android SDK platform `37.2`. Without a key the release APKs are left unsigned.
 The Older tier is lint-checked so nothing above API 21 slips in (`NewApi` is an error). Material 1.14, AppCompat 1.8 and
 graphics-shapes 1.1 need Android 6+, so that tier stays on Material 1.13, AppCompat 1.7 and graphics-shapes 1.0.
 
-To release: bump `pastaloaderVersionName` / `pastaloaderVersionCode` in `gradle.properties`, then push a tag `v<version>`.
+To release: bump `pastaloaderVersionName` / `pastaloaderVersionCode` in `gradle.properties`, run the two scripts, and tag `v<version>`.
 
 ## Layout
 

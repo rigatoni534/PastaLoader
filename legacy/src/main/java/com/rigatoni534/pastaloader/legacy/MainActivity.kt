@@ -53,6 +53,7 @@ class MainActivity : AppCompatActivity(), LoaderModel.Listener {
         val uninstall: MaterialButton = root.findViewById(R.id.uninstall)
         val page: MaterialButton = root.findViewById(R.id.page)
         val body: View = root.findViewById(R.id.body)
+        val remove: MaterialButton = root.findViewById(R.id.remove)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -74,6 +75,19 @@ class MainActivity : AppCompatActivity(), LoaderModel.Listener {
         hero.updateAll.setOnClickListener { model.updateAll() }
         hero.checkNow.setOnClickListener { model.refresh() }
 
+        buildList()
+        bind()
+    }
+
+    private var builtVersion = -1
+    private var addCard: View? = null
+
+    /** (Re)builds the cards below the header: once at the start, and again when an app is added or removed. */
+    private fun buildList() {
+        builtVersion = model.listVersion()
+        while (content.childCount > 2) content.removeViewAt(2)
+        cards.clear()
+        val inflater = LayoutInflater.from(this)
         var lastGroup = ""
         for (s in model.states()) {
             if (s.def.group != lastGroup) {
@@ -85,7 +99,17 @@ class MainActivity : AppCompatActivity(), LoaderModel.Listener {
             content.addView(card.root)
             cards[s.def.key] = card
         }
-        bind()
+        val add = inflater.inflate(R.layout.item_add, content, false)
+        addCard = add
+        val shape = add.findViewById<CookieView>(R.id.addShape)
+        shape.setColors(color(M.attr.colorTertiaryContainer), color(M.attr.colorOnTertiaryContainer))
+        shape.setIcon(com.rigatoni534.pastaloader.core.R.drawable.ms_add)
+        shape.setActive(true)
+        val text = add.findViewById<android.widget.EditText>(R.id.addText)
+        val go = { if (text.text.isNotBlank()) model.addRepo(text.text.toString()) }
+        add.findViewById<View>(R.id.addButton).setOnClickListener { go() }
+        text.setOnEditorActionListener { _, _, _ -> go(); true }
+        content.addView(add)
     }
 
     override fun onStart() {
@@ -137,6 +161,14 @@ class MainActivity : AppCompatActivity(), LoaderModel.Listener {
     // ---------------------------------------------------------------- drawing
 
     private fun bind() {
+        if (builtVersion != model.listVersion()) buildList()
+        addCard?.let { a ->
+            val adding = model.adding()
+            a.findViewById<TextView>(R.id.addStatus).apply { visibility = if (adding != null) View.VISIBLE else View.GONE; text = adding }
+            a.findViewById<View>(R.id.addProgress).visibility = if (adding != null) View.VISIBLE else View.GONE
+            a.findViewById<View>(R.id.addButton).isEnabled = adding == null
+            a.findViewById<View>(R.id.addText).isEnabled = adding == null
+        }
         swipe.isRefreshing = model.refreshing()
         val updates = model.updatesAvailable()
         val checking = model.refreshing()
@@ -227,6 +259,8 @@ class MainActivity : AppCompatActivity(), LoaderModel.Listener {
         val notes = s.latest?.notes ?: ""
         c.notes.visibility = if (notes.isNotBlank() && !busy) View.VISIBLE else View.GONE
         c.notes.setOnClickListener { showNotes(s) }
+        c.remove.visibility = if (s.def.custom && !busy) View.VISIBLE else View.GONE
+        c.remove.setOnClickListener { model.removeCustom(s) }
         c.uninstall.visibility = if (s.installed() && !busy) View.VISIBLE else View.GONE
         c.uninstall.setOnClickListener { start(model.uninstallIntent(s)) }
         c.page.setOnClickListener { view(s.latest?.pageUrl ?: s.def.pageUrl) }

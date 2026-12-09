@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -21,15 +23,22 @@ android {
         versionName = versionNameProp
     }
 
-    // CI signs with the release key from GitHub secrets (see .github/workflows/release.yml).
-    // Without it the release APK is left unsigned.
-    val keystore = System.getenv("KEYSTORE_FILE")
+    // Signed locally: put the key in keystore.properties (see tools/make-keystore.sh) or set the
+    // KEYSTORE_FILE / KEYSTORE_PASSWORD / KEY_ALIAS environment variables. Without either, the
+    // release APK is left unsigned.
+    val keyProps = Properties().apply {
+        rootProject.file("keystore.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
+    }
+    fun key(prop: String, env: String): String? = keyProps.getProperty(prop) ?: System.getenv(env)
+    val keystore = key("storeFile", "KEYSTORE_FILE")
     if (keystore != null) {
         signingConfigs.create("release") {
-            storeFile = file(keystore)
-            storePassword = System.getenv("KEYSTORE_PASSWORD")
-            keyAlias = System.getenv("KEY_ALIAS")
-            keyPassword = System.getenv("KEYSTORE_PASSWORD")
+            storeFile = rootProject.file(keystore)
+            storePassword = key("storePassword", "KEYSTORE_PASSWORD")
+            keyAlias = key("keyAlias", "KEY_ALIAS")
+            keyPassword = key("keyPassword", "KEYSTORE_PASSWORD") ?: key("storePassword", "KEYSTORE_PASSWORD")
+            enableV1Signing = true // Android 5 needs the v1 (JAR) signature
+            enableV2Signing = true
         }
     }
 
