@@ -139,7 +139,7 @@ fun HomeScreen(holder: ModelHolder, prefs: Prefs) {
 
     Box(Modifier.fillMaxSize()) {
     // Pastaboard's jelly: shapes bounce, squish and spin behind everything (and fade out lower down).
-    JellyShapes(Modifier.fillMaxSize(), interactive = true, fadeFrom = 0.3f)
+    JellyShapes(Modifier.fillMaxSize(), fadeFrom = 0.3f)
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         containerColor = androidx.compose.ui.graphics.Color.Transparent,
