@@ -7,8 +7,6 @@
 build/
 /captures/
 
-# Release signing (the key lives in GitHub secrets, never in the repo)
-/keystore.properties
-*.jks
-*.keystore
+# The sideload signing key (keystore/ + keystore.properties) is committed on purpose, like 5Cord's,
+# so anyone can build updates that install over PastaLoader.
 /dist/

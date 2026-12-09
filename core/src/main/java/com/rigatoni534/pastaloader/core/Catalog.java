@@ -68,7 +68,9 @@ public final class Catalog {
         return new AppDef("pastaloader", "PastaLoader",
                 "This app. Updates itself like the others.",
                 "PastaLoader", tier.label, pkg, tier == Tier.MODERN ? 31 : 21,
-                new Source(null, SELF_REPO, null, tier.assetPrefix, false),
+                // Every build is published to the download page; releases are the backup.
+                new Source("https://rigatoni534.github.io/PastaLoader/update-" + (tier == Tier.MODERN ? "modern" : "legacy") + ".json",
+                        SELF_REPO, null, tier.assetPrefix, false),
                 "https://rigatoni534.github.io/PastaLoader/", "ms_download");
     }
 
